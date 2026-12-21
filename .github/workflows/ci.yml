@@ -27,6 +27,16 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        if: matrix.node == 26
+        with:
+          go-version-file: go.mod
+      - name: Check public wall
+        if: matrix.node == 26
+        run: |
+          go test -race ./...
+          go vet ./...
+          CGO_ENABLED=0 go build -trimpath -o "$RUNNER_TEMP/wiggle" .
       - name: Check the local wall
         run: |
           TAPE_DIR="$RUNNER_TEMP/tapes" node server.mjs &

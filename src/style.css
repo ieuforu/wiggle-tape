@@ -899,7 +899,7 @@ dialog.wide {
   min-width: 0;
 }
 #collection.grid {
-  grid-template-columns: repeat(auto-fit, minmax(min(235px, 100%), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(235px, 100%), 1fr));
 }
 #collection .tape {
   overflow: hidden;
@@ -1268,4 +1268,64 @@ dialog.wide #body {
   min-height: 33px;
   padding: 0 7px;
   border: 0;
+}
+.walltabs {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+#body .walltabs button {
+  min-height: 36px;
+  padding: 0 14px;
+}
+.walltabs button[aria-pressed='true'] {
+  background: #ffda76;
+  box-shadow: 0 2px var(--ink);
+}
+#extra summary {
+  cursor: pointer;
+  font-weight: 800;
+  padding: 6px 2px;
+}
+#extra div {
+  display: grid;
+  gap: 9px;
+  margin-top: 8px;
+}
+#post p,
+#body #error {
+  font-size: 14px;
+  line-height: 1.35;
+}
+#post strong {
+  font-size: 18px;
+}
+#post .row {
+  justify-content: space-between;
+}
+#collection.grid {
+  align-content: start;
+}
+#task {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+@media (max-width: 680px) {
+  #body .walltabs button {
+    padding: 0 9px;
+    font-size: 14px;
+  }
+  .walltabs {
+    gap: 5px;
+  }
+  #relay {
+    flex-wrap: wrap;
+  }
+  #task {
+    flex-basis: 45%;
+  }
+  #body .tape .buttons button,
+  .tape .buttons a {
+    padding: 0 9px;
+  }
 }

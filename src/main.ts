@@ -1,7 +1,7 @@
 import { remember } from './replay.ts'
 import { preview } from './preview.ts'
 import { daily, dateKey, guide } from './jam.ts'
-import { clearAudition, enabled, postOption, tapeID, wall } from './wall.ts'
+import { clearAudition, enabled, social, postOption, tapeID, wall } from './wall.ts'
 import { pick, pull, type Pick } from './gesture.ts'
 import { grooves, scales } from './music.ts'
 import './style.css'
@@ -30,7 +30,7 @@ const embedded = $('meta[name=score]')?.getAttribute('content')
 const portable = document.documentElement.cloneNode(true) as HTMLElement
 portable
   .querySelectorAll(
-    'meta[name="score"],meta[name="wall"],meta[name="tape-id"],meta[name="twitter:card"],meta[property^="og:"]',
+    'meta[name="creator"],meta[name="score"],meta[name="wall"],meta[name="tape-id"],meta[name="twitter:card"],meta[property^="og:"]',
   )
   .forEach((el) => el.remove())
 portable.querySelector('title')!.textContent = 'Wiggle Tape · Draw a song'
@@ -222,6 +222,9 @@ function ui() {
     const changed = pack(score) !== pack(relay.score)
     $('#resume').hidden = !resumable || changed
     $('#task').textContent =
+      (tapeID() && $('meta[name=creator]')
+        ? $('meta[name=creator]').getAttribute('content')!.slice(0, 24) + ' · '
+        : '') +
       'Round ' +
       relay.round +
       ' · ' +
@@ -664,26 +667,39 @@ $('#share').onclick = () => {
   let nextVoice = relay ? (relay.voice + 1) % 4 : active
   const missing = score.tracks.findIndex((tr) => !tr.length)
   if (missing >= 0) nextVoice = missing
+  const originalLink = social && tapeID() && relay && pack(relay.score) === pack(score)
+  if (originalLink && relay) nextVoice = relay.voice
   const token = () => invite(score, relay?.round ?? 0, nextVoice)
   const built = !document.querySelector('script[src*="src/main"]')
   modal(
     'Pass the tape',
     '<p>' +
-      (local
-        ? 'Send a playable file or pass the code to another Wiggle Tape user.'
-        : 'Anyone with the link can play your mix and redraw a part. Your original stays intact.') +
+      (social
+        ? originalLink
+          ? 'Pass along this recording, or change a part to post your own remix.'
+          : 'Choose who sings next. Post publicly or send an unlisted link.'
+        : local
+          ? 'Send a playable file or pass the code to another Wiggle Tape user.'
+          : 'Anyone with the link can play your mix and redraw a part. Your original stays intact.') +
       '</p>' +
       '<strong>Give a friend the next part</strong><div id="choose"></div>' +
-      (!local ? '<button id="link" class="black">Copy remix link</button>' : '') +
+      (social
+        ? '<button id="link">Copy unlisted link</button><details id="extra"><summary>Files and tape codes</summary><div>'
+        : !local
+          ? '<button id="link" class="black">Copy remix link</button>'
+          : '') +
       (built
         ? '<button id="standalone" class="' + (local ? 'black' : '') + '">Download playable HTML</button>'
         : '') +
-      '<button id="code">Copy tape code</button><input aria-label="Tape code or link" placeholder="Paste a tape code or link"><button id="import">Open as remix</button><p id="error" role="status"></p>',
+      '<button id="code">Copy tape code</button><input aria-label="Tape code or link" placeholder="Paste a tape code or link"><button id="import">Open as remix</button>' +
+      (social ? '</div></details>' : '') +
+      '<p id="error" role="status"></p>',
   )
   const select = () => {
     $('#choose').innerHTML = ''
     keys.forEach((name, i) => {
       const b = document.createElement('button')
+      b.disabled = Boolean(originalLink)
       b.textContent = score.synth ? name : sounds[i]
       b.setAttribute('aria-pressed', String(i === nextVoice))
       if (i === nextVoice) b.style.background = colors[i]
@@ -695,7 +711,14 @@ $('#share').onclick = () => {
     })
   }
   select()
-  if (enabled) postOption(score, () => nextVoice, tapeID(), !relay || pack(relay.score) !== pack(score))
+  if (enabled)
+    postOption(
+      score,
+      () => nextVoice,
+      tapeID(),
+      !relay || pack(relay.score) !== pack(score),
+      jam ? day : undefined,
+    )
   if (built)
     $('#standalone').onclick = () => {
       const html = shell.replace('<head>', '<head><meta name="score" content="' + token() + '">')
@@ -707,12 +730,13 @@ $('#share').onclick = () => {
       await navigator.clipboard.writeText(text)
       $('#error').textContent = 'Copied!'
     } catch {
+      if (social) body.querySelector('details')!.open = true
       input.value = text
       input.select()
       $('#error').textContent = 'Copy the selected text.'
     }
   }
-  if (!local) $('#link').onclick = () => copy(location.origin + location.pathname + '#t=' + token())
+  if (social || !local) $('#link').onclick = () => copy(location.origin + '/#t=' + token())
   $('#code').onclick = () => copy(token())
   $('#import').onclick = () => {
     try {

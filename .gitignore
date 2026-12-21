@@ -7,3 +7,6 @@ dist/
 .env.*
 *.log
 *.sqlite*
+
+build/
+/wiggle-tape

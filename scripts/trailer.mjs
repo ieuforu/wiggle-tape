@@ -1,7 +1,7 @@
 // Run from the project root. Requires ffmpeg on PATH.
 import { createCanvas, Path2D, GlobalFonts } from '@napi-rs/canvas'
 import { art, face } from '../src/art.ts'
-import { render, rate } from '../src/sound.ts'
+import { render, rate, expressionAt } from '../src/sound.ts'
 import { startScore, travel, sample, ink, paper, colors } from '../src/score.ts'
 import { spawn } from 'node:child_process'
 import { once } from 'node:events'
@@ -11,11 +11,11 @@ GlobalFonts.registerFromPath(
   'Fredoka',
 )
 const w = 1280,
-  h = 900,
+  h = 1080,
   fps = 30
 const canvas = createCanvas(w, h),
   c = canvas.getContext('2d')
-const song = { ...startScore(), bpm: 96, room: true, groove: 1 }
+const song = { ...startScore(), bpm: 120, room: true, groove: 1 }
 const lead = [0, 1, 3, 2]
 const mux = spawn(
   'ffmpeg',
@@ -68,8 +68,8 @@ for (let chapter = 0; chapter < 4; chapter++) {
     pcm[pcm.length - 1 - j] *= j / 320
   }
   mux.stdio[3].write(Buffer.from(pcm.buffer))
-  for (let j = 0; j < fps * 5; j++) {
-    const phase = j / (fps * 5)
+  for (let j = 0; j < fps * 4; j++) {
+    const phase = j / (fps * 4)
     const t = travel(phase)
     const visible = full.tracks.slice()
     if (phase < 0.5) {
@@ -80,15 +80,26 @@ for (let chapter = 0; chapter < 4; chapter++) {
     c.fillStyle = paper
     c.fillRect(0, 0, w, h)
     c.save()
-    c.translate(0, 112)
-    art(c, w, 650, { ...full, tracks: visible }, phase, true)
+    c.translate(0, 144)
+    const singing =
+      phase < 0.5
+        ? { i: voice, y: sample(full.tracks[voice], t)[1], ...expressionAt(full, voice, phase) }
+        : undefined
+    art(c, w, 742, { ...full, tracks: visible }, phase, true, false, singing, {
+      time: (chapter + phase) * 4,
+      position: t,
+      reduced: false,
+    })
     c.restore()
     c.fillStyle = ink
-    c.fillRect(0, 109, w, 3)
-    c.fillRect(0, 761, w, 3)
+    c.fillRect(0, 140, w, 4)
+    c.fillRect(0, 886, w, 4)
     c.font = 'bold 59px Fredoka'
     c.textAlign = 'left'
-    c.fillText('Wiggle Tape', 50, 76)
+    c.fillText('Wiggle Tape', 48, 91)
+    c.font = 'bold 30px Fredoka'
+    c.textAlign = 'center'
+    c.fillText('ROUND ' + (chapter + 1) + ' / 4', 666, 84)
     for (let i = 0; i < 4; i++) {
       c.save()
       c.globalAlpha = i <= chapter ? 1 : 0.2
@@ -96,7 +107,7 @@ for (let chapter = 0; chapter < 4; chapter++) {
         c,
         lead[i],
         876 + 96 * i,
-        61,
+        75,
         0.92,
         0,
         i === chapter ? 0.65 * Math.abs(Math.sin(phase * 8 * Math.PI)) : 0,
@@ -105,23 +116,21 @@ for (let chapter = 0; chapter < 4; chapter++) {
       c.restore()
     }
     c.fillStyle = colors[voice]
-    c.fillRect(0, 764, w, 136)
+    c.fillRect(0, 890, w, 190)
     c.fillStyle = ink
     c.textAlign = 'center'
-    c.font = 'bold 49px Fredoka'
+    c.font = 'bold 55px Fredoka'
     const caption = [
       'Draw a line. Make it meow.',
-      'Pass it on. Add a bassline.',
+      'Pass it on. Add a frog.',
       'Give the chick a beat.',
-      'One last voice.',
+      'Let the bunny sing.',
     ][chapter]
-    c.fillText(
-      chapter === 3 && phase > 0.52 ? 'Your turn. Which line would you change?' : caption,
-      w / 2,
-      842,
-    )
+    c.fillText(chapter === 3 && phase > 0.52 ? 'Your turn. Remix a voice!' : caption, w / 2, 972)
     c.fillStyle = ink
-    c.fillRect(0, 891, (w * (chapter + phase)) / 4, 9)
+    c.font = 'bold 32px Fredoka'
+    c.fillText('wiggle.selena.ink', w / 2, 1033)
+    c.fillRect(0, 1071, (w * (chapter + phase)) / 4, 9)
     if (!mux.stdin.write(canvas.data())) await once(mux.stdin, 'drain')
   }
 }

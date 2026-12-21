@@ -125,7 +125,10 @@ export function tree(view: HTMLElement, rows: Entry[], chosen: string, player: P
     btn.innerHTML = '<canvas width="96" height="96"></canvas><span><small></small><strong></strong></span>'
     face(btn.querySelector('canvas')!.getContext('2d')!, singer, 48, 54, 1, -0.08)
     btn.querySelector('small')!.textContent = 'ROUND ' + row.depth
-    btn.querySelector('strong')!.textContent = s.title
+    btn.querySelector('strong')!.textContent =
+      row.author === 'Wiggle Studio' || row.author === 'Studio demo' || row.author === 'Anonymous'
+        ? s.title
+        : row.author
     btn.title =
       s.title +
       ' · ' +
