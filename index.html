@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f6f3e9" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 50'%3E%3Cg stroke='%23211f1b' stroke-width='3'%3E%3Crect x='4' y='6' width='52' height='38' rx='7' fill='%23ff634e'/%3E%3Crect x='10' y='12' width='40' height='20' rx='5' fill='%23fffdf5'/%3E%3Ccircle cx='21' cy='21' r='2'/%3E%3Ccircle cx='39' cy='21' r='2'/%3E%3Cpath d='M26 24q4 6 8 0' fill='none'/%3E%3C/g%3E%3C/svg%3E"
+    />
+    <title>Wiggle Tape · Draw a song</title>
+  </head>
+  <body>
+    <div id="app">
+      <header>
+        <h1>
+          <svg viewBox="0 0 60 50" aria-hidden="true">
+            <g transform="rotate(-9 30 25)" stroke="currentColor" stroke-width="3" stroke-linejoin="round">
+              <rect x="4" y="6" width="52" height="38" fill="#ff634e" rx="7" />
+              <rect x="10" y="12" width="40" height="20" fill="#fffdf5" rx="5" />
+              <g fill="currentColor" stroke="none">
+                <circle cx="21" cy="21" r="3.8" />
+                <circle cx="39" cy="21" r="3.8" />
+              </g>
+              <path d="M26 24q4 6 8 0" stroke-width="2.6" fill="none" stroke-linecap="round" />
+              <path d="M16 44l3-7h22l3 7" fill="#ffbf44" />
+            </g></svg
+          >Wiggle Tape
+        </h1>
+        <nav>
+          <button id="wall" hidden data-i="wall" aria-label="Tape wall"><span>Wall</span></button>
+          <button id="library" data-i="tapes" aria-label="My tapes"><span>My tapes</span></button>
+          <button id="export" data-i="save" aria-label="Export video or audio"><span>Export</span></button>
+          <button id="share" data-i="share" class="black" aria-label="Share this tape">Share</button>
+        </nav>
+      </header>
+      <div id="relay" hidden>
+        <span id="task"></span><button id="resume" hidden>My draft</button
+        ><button id="tree" hidden>Tree</button><button id="compare"></button
+        ><button id="leave" data-i="x" aria-label="End remix and keep this draft"></button>
+      </div>
+      <main>
+        <div class="tools">
+          <button id="rename" aria-label="Rename tape">
+            <strong id="title"></strong><i data-i="pen"></i>
+          </button>
+          <div class="mixbar">
+            <div id="mode" role="group" aria-label="Sound">
+              <button id="choir" title="Singing animals">Choir</button>
+              <button id="synth" title="Classic instruments">Synth</button>
+            </div>
+            <button id="mix" data-i="mix" title="Scale, rhythm and harmony">Groove</button>
+          </div>
+          <div class="actions">
+            <button id="undo" data-i="undo" title="Undo (⌘ Z)" aria-label="Undo"></button>
+            <button id="redo" data-i="redo" title="Redo (⇧ ⌘ Z)" aria-label="Redo"></button>
+            <b></b>
+            <button id="shuffle" data-i="dice" title="Random composition" aria-label="Shuffle">
+              <span>Shuffle</span>
+            </button>
+            <button id="clear" data-i="trash" title="Clear all tracks" aria-label="Clear all tracks"></button>
+          </div>
+        </div>
+        <div id="stage">
+          <canvas
+            id="paper"
+            tabindex="0"
+            aria-label="Draw a line to make the selected character sing. Arrow keys move a point. Enter starts or finishes keyboard drawing."
+          ></canvas>
+          <div id="empty">Draw your first sound!</div>
+        </div>
+        <div class="desk">
+          <div id="transport">
+            <button id="play" class="black" aria-label="Play" title="Play / pause (Space)"></button>
+            <div id="beats"></div>
+          </div>
+          <div id="voices"></div>
+          <div class="tempo">
+            <button id="slower" data-i="minus" aria-label="Slower"></button
+            ><label
+              ><input
+                aria-label="Tempo in beats per minute"
+                type="number"
+                min="60"
+                max="180"
+                value="108"
+              /><small>BPM</small></label
+            ><button id="faster" data-i="plus" aria-label="Faster"></button>
+          </div>
+        </div>
+      </main>
+      <footer>
+        <span id="hint"></span>
+        <div id="footActions">
+          <button id="daily" data-i="sun">Daily jam</button><button id="replay" data-i="replay">Replay</button
+          ><button id="help" data-i="help">How to play</button>
+        </div>
+      </footer>
+    </div>
+    <dialog>
+      <div class="row">
+        <h2></h2>
+        <button data-i="x" id="close" aria-label="Close"></button>
+      </div>
+      <div id="body"></div>
+    </dialog>
+    <div id="toast" role="status"></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
